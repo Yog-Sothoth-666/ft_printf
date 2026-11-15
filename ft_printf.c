@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/11 12:10:14 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/13 17:51:40 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/11/14 15:28:10 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ int	ft_printf(const char *format, ...)
 	int		i;
 
 	i = 0;
-	va_start(args, format);
+	va_start(args, 0);
 	while (*format)
 	{
 		if (*format != '%')

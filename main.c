@@ -4,6 +4,6 @@
 int main()
 {
 	// printf("%d\n", ft_printf("%x\n", -1));
-	ft_printf("%u\n", "null");
-	printf("%u\n", "null");
+	ft_printf("%k\n", "%%");
+	printf("%k\n", "%%");
 }

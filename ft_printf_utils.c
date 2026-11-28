@@ -1,92 +1,119 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_printf_helper.c                                 :+:      :+:    :+:   */
+/*   ft_printf_utils.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/11 13:35:35 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/12 11:44:34 by ykhaldou         ###   ########.fr       */
+/*   Created: 2026/11/28 14:32:47 by ykhaldou          #+#    #+#             */
+/*   Updated: 2026/11/28 17:30:59 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_printf.h"
 
-int	ft_putchar(char c)
+int	ft_putchar(int c)
 {
 	return (write(1, &c, 1));
 }
 
 int	ft_putstr(char *str)
 {
-	int i;
+	ssize_t	i;
 
-	i = 0;
 	if (!str)
 		return (write(1, "(null)", 6));
+	i = 0;
 	while (str[i])
 		i++;
 	return (write(1, str, i));
 }
 
 int	ft_putnbr(long n)
-{	int		i;
+{
+	ssize_t i;
+	ssize_t ret;
 
 	i = 0;
 	if (n < 0)
 	{
 		n = -n;
-		i += ft_putchar('-');
+		ret = ft_putchar('-');
+		if (ret == -1)
+			return (-1);
+		i += ret;
 	}
 	if (n >= 10)
 		i += ft_putnbr(n / 10);
-	i += ft_putchar('0' + n % 10);
+	ret = ft_putchar('0' + n % 10);
+	if (ret == -1)
+		return (-1);
+	i += ret;
 	return (i);
 }
 
-int	ft_putunbr(unsigned int n)
+int	ft_putunbr(unsigned long n)
 {
-	int	i;
+	ssize_t i;
+	ssize_t ret;
 
 	i = 0;
 	if (n >= 10)
-		i+= ft_putunbr(n / 10);
-	i += ft_putchar('0' + n % 10);
+		i += ft_putunbr(n / 10);
+	ret = ft_putchar('0' + n % 10);
+	if (ret == -1)
+		return (-1);
+	i += ret;
 	return (i);
 }
 
-int	ft_putnhex(unsigned long n)
+int	ft_puthex(unsigned long n)
 {
-	int		i;
-	char	basex[] = "0123456789abcdef";
+	ssize_t	i;
+	ssize_t	ret;
+	char	hex[] = "0123456789abcdef";
 
 	i = 0;
 	if (n >= 16)
-		i+= ft_putnhex(n / 16);
-	i += ft_putchar(basex[n % 16]);
+		i += ft_puthex(n / 16);
+	ret = ft_putchar(hex[n % 16]);
+	if (ret == -1)
+		return (-1);
+	i += ret;
 	return (i);
 }
 
-int	ft_putnHEX(unsigned long n)
+int	ft_putHEX(unsigned long n)
 {
-	int		i;
-	char	basex[] = "0123456789ABCDEF";
+	ssize_t	i;
+	ssize_t	ret;
+	char	hex[] = "0123456789ABCDEF";
 
 	i = 0;
 	if (n >= 16)
-		i+= ft_putnhex(n / 16);
-	i += ft_putchar(basex[n % 16]);
+		i += ft_putHEX(n / 16);
+	ret = ft_putchar(hex[n % 16]);
+	if (ret == -1)
+		return (-1);
+	i += ret;
 	return (i);
 }
 
 int	ft_putptr(unsigned long addr)
 {
-	int i;
+	ssize_t	i;
+	ssize_t	ret;
 
 	i = 0;
 	if (!addr)
 		return (ft_putstr("(nil)"));
-	i += ft_putstr("0x");
-	i += ft_putnhex(addr);
+	ret = ft_putstr("0x");
+	if (ret == -1)
+		return (-1);
+	i += ret;
+	ret = ft_puthex(addr);
+	if (ret == -1)
+		return (-1);
+	i += ret;
 	return (i);
 }

@@ -5,60 +5,61 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/11 12:10:14 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/14 15:28:10 by ykhaldou         ###   ########.fr       */
+/*   Created: 2026/11/28 13:34:51 by ykhaldou          #+#    #+#             */
+/*   Updated: 2026/11/28 17:33:28 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_printf.h"
 
-int	ft_arguments(char c, va_list args)
+int	ft_conversion(int c, va_list list)
 {
 	if (c == 'c')
-		return (ft_putchar(va_arg(args, int)));
+		return (ft_putchar(va_arg(list, int)));
 	else if (c == 's')
-		return (ft_putstr(va_arg(args, char*)));
+		return (ft_putstr(va_arg(list, char *)));
 	else if (c == 'p')
-		return (ft_putptr((unsigned long)va_arg(args, void *)));
+		return (ft_putptr((unsigned long)va_arg(list, void *)));
 	else if (c == 'd' || c == 'i')
-		return (ft_putnbr(va_arg(args, int)));
+		return (ft_putnbr(va_arg(list, int)));
 	else if (c == 'u')
-		return (ft_putunbr(va_arg(args, int)));
+		return (ft_putunbr(va_arg(list, unsigned int)));
 	else if (c == 'x')
-		return (ft_putnhex(va_arg(args, int)));
+		return (ft_puthex(va_arg(list, unsigned int)));
 	else if (c == 'X')
-		return (ft_putnHEX(va_arg(args, int)));
+		return (ft_putHEX(va_arg(list, unsigned int)));
 	else if (c == '%')
-		ft_putchar('%');
+		return (ft_putchar('%'));
+	else if (c == '\0')
+		return (-1);
 	else
-	{
-		ft_putchar('%');
-		ft_putchar(c);
-	}
-	return (-1);
+		return (ft_putchar('%') + ft_putchar(c));
 }
 
-int	ft_printf(const char *format, ...)
+int	ft_printf(char *format, ...)
 {
-	va_list	args;
-	int		i;
+	va_list	list;
+	ssize_t	i;
+	ssize_t	ret;
 
 	i = 0;
-	va_start(args, 0);
+	if (!format)
+		return (-1);
+	va_start(list, format);
 	while (*format)
 	{
 		if (*format != '%')
+			ret = ft_putchar(*format);
+		else if (*format == '%')
+			ret = ft_conversion(*(++format), list);
+		if (ret == -1)
 		{
-			ft_putchar(*format);
-			i++;
+			va_end(list);
+			return (-1);
 		}
-		else
-		{
-			format++;
-			i += ft_arguments(*format, args);
-		}
+		i += ret;
 		format++;
 	}
-	va_end(args);
+	va_end(list);
 	return (i);
 }

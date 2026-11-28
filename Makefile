@@ -4,9 +4,9 @@ CC = cc
 
 CFLAGS = -Wall -Wextra -Werror
 
-SRCS = ft_printf.c ft_printf_helper.c
+SRCS = ft_printf.c ft_printf_utils.c
 
-OBJS = ft_printf.o ft_printf_helper.o
+OBJS = ft_printf.o ft_printf_utils.o
 
 all: $(NAME)
 

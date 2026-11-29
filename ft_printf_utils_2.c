@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 10:06:27 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/29 10:12:01 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/11/29 14:12:34 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,12 @@ int	ft_puthex_lower(unsigned long n)
 	i = 0;
 	hex = "0123456789abcdef";
 	if (n >= 16)
-		i += ft_puthex_lower(n / 16);
+	{
+		ret = ft_puthex_lower(n / 16);
+		if (ret == -1)
+			return (-1);
+		i += ret;
+	}
 	ret = ft_putchar(hex[n % 16]);
 	if (ret == -1)
 		return (-1);
@@ -38,7 +43,12 @@ int	ft_puthex_upper(unsigned long n)
 	hex = "0123456789ABCDEF";
 	i = 0;
 	if (n >= 16)
-		i += ft_puthex_upper(n / 16);
+	{
+		ret = ft_puthex_upper(n / 16);
+		if (ret == -1)
+			return (-1);
+		i += ret;
+	}
 	ret = ft_putchar(hex[n % 16]);
 	if (ret == -1)
 		return (-1);

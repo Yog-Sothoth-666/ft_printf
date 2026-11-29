@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 13:34:51 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/29 10:11:10 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/11/29 14:10:06 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,11 @@ int	ft_conversion(int c, va_list list)
 	else if (c == '\0')
 		return (-1);
 	else
-		return (ft_putchar('%') + ft_putchar(c));
+	{
+		if (ft_putchar('%') == -1 || ft_putchar(c) == -1)
+			return (-1);
+		return (2);
+	}
 }
 
 int	ft_printf(char *format, ...)

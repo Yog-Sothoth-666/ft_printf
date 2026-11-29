@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 13:34:51 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/28 17:33:28 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/11/29 10:11:10 by ykhaldou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,9 +25,9 @@ int	ft_conversion(int c, va_list list)
 	else if (c == 'u')
 		return (ft_putunbr(va_arg(list, unsigned int)));
 	else if (c == 'x')
-		return (ft_puthex(va_arg(list, unsigned int)));
+		return (ft_puthex_lower(va_arg(list, unsigned int)));
 	else if (c == 'X')
-		return (ft_putHEX(va_arg(list, unsigned int)));
+		return (ft_puthex_upper(va_arg(list, unsigned int)));
 	else if (c == '%')
 		return (ft_putchar('%'));
 	else if (c == '\0')

@@ -1,6 +1,7 @@
 main.c
 a.out
 test
+test.txt
 test.c
 *.o
 *.a

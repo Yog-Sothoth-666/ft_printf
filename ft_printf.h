@@ -6,7 +6,7 @@
 /*   By: ykhaldou <ykhaldou@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 13:43:48 by ykhaldou          #+#    #+#             */
-/*   Updated: 2026/11/29 10:11:30 by ykhaldou         ###   ########.fr       */
+/*   Updated: 2026/12/06 10:35:34 by ykhaldou         ###   LAUSANNE.ch       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 # include <stdarg.h>
 # include <unistd.h>
 
-int	ft_printf(char *format, ...);
+int	ft_printf(const char *format, ...);
 int	ft_conversion(int c, va_list list);
 int	ft_putchar(int c);
 int	ft_putstr(char *str);

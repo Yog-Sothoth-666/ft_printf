@@ -3,69 +3,111 @@
 # ft_printf
 
 ## Description
-The goal of this project is to recode the standard C library function `printf(3)`.
 
-`ft_printf` parses a format string and prints its arguments to the standard output (file descriptor 1) using only the `write` system call. It handles the mandatory conversion specifiers: `%c`, `%s`, `%p`, `%d`, `%i`, `%u`, `%x`, `%X`, and `%%`. The function returns the total number of bytes written to the output, or `-1` if an error occurs (such as a failed write operation).
+`ft_printf` is a re-implementation of the C standard library function `printf(3)`, built as a static library (`libftprintf.a`). It parses a format string and writes the formatted output to the standard output using only the `write` system call. The project's goal is to learn how variadic functions work (`va_list`, `va_start`, `va_arg`, `va_end`) and how to structure a small, modular formatting engine.
 
-Conversions:
+Prototype:
 
+```c
+int ft_printf(const char *format, ...);
 ```
-%:                  (% character)
-c:   char           (character)
-s:   char *         (string)
-p:   void *         (pointer's address)
-u:   unsigned int   (unsigned decimal integer)
-x/X: unsigned int   (hexadecimal)
-d/i: int            (integer)
-```
+
+The function returns the total number of bytes written, or `-1` if an error occurs (for example, a failed `write`, a `NULL` format string, or a format string ending with a lone `%`).
+
+### Supported conversions
+
+| Specifier | Argument type  | Output                                  |
+|-----------|----------------|-----------------------------------------|
+| `%c`      | `int`          | A single character                      |
+| `%s`      | `char *`       | A string (`(null)` if the pointer is `NULL`) |
+| `%p`      | `void *`       | A pointer in hexadecimal, prefixed with `0x` (`(nil)` for `NULL`) |
+| `%d`      | `int`          | A signed decimal integer                |
+| `%i`      | `int`          | A signed decimal integer                |
+| `%u`      | `unsigned int` | An unsigned decimal integer             |
+| `%x`      | `unsigned int` | Hexadecimal, lowercase                  |
+| `%X`      | `unsigned int` | Hexadecimal, uppercase                  |
+| `%%`      | none           | A literal `%`                           |
+
+Only the mandatory part is implemented: flags, field width and precision are not supported.
 
 ## Instructions
 
 ### Compilation
-To compile the project and create the static library, run:
-```bash
-make
-```
-This will generate the `libftprintf.a` file at the root of the repository.
+
+The library is compiled with `cc -Wall -Wextra -Werror`.
+
+| Command       | Effect                                      |
+|---------------|---------------------------------------------|
+| `make`        | Builds `libftprintf.a` at the repository root |
+| `make clean`  | Removes the object files                    |
+| `make fclean` | Removes the object files and the library    |
+| `make re`     | Rebuilds the library from scratch           |
 
 ### Usage
-To use `ft_printf`, include the header and compile your source files alongside the static library:
+
+Include the header in your source file and link against the library:
 
 ```c
 #include "ft_printf.h"
 
-int main(void)
+int	main(void)
 {
-    int ret = ft_printf("Hello, %s!\n", "There");
+	int	len;
+
+	len = ft_printf("Execute, %s %d!\n", "Order", 66);
+	ft_printf("Printed %d bytes.\n", len);
+	return (0);
 }
 ```
 
-Compile with project:
 ```bash
-cc main.c libftprintf.a -o program
+make
+cc -Wall -Wextra -Werror main.c libftprintf.a -o program
+./program
 ```
 
-## Algorithm and Justification
+### Project structure
 
-### Algorithm: Format Parsing and Dispatch
-The core algorithm is a linear parser that iterates through the format string character by character:
-1. **Literal Characters:** If the current character is not `%`, it is printed directly via `ft_putchar`, and the character count is incremented.
-2. **Conversion Specifications:** If the character is `%`, the parser advances the string pointer and passes the next character to `ft_conversion()` alongside the `va_list`.
-3. **Dispatch Logic:** `ft_conversion()` matches the specifier character and calls the appropriate helper function. Crucially, it dictates the exact type extracted by `va_arg`.
-4. **Error Propagation:** Every helper function returns the number of bytes written or `-1`. The main `ft_printf` loop checks this return value at every iteration. If `-1` is encountered, parsing halts immediately to prevent further output, `va_end` is called, and `-1` is returned.
+| File                  | Content                                              |
+|-----------------------|------------------------------------------------------|
+| `ft_printf.h`         | Prototypes and required includes                     |
+| `ft_printf.c`         | `ft_printf` (format parsing) and `ft_conversion`     |
+| `ft_printf_utils.c`   | `ft_putchar`, `ft_putstr`, `ft_putnbr`, `ft_putunbr` |
+| `ft_printf_utils_2.c` | `ft_puthex_lower`, `ft_puthex_upper`, `ft_putptr`    |
+
+## Algorithm and justification
+
+### Format parsing and dispatch
+
+`ft_printf` is a single linear pass over the format string:
+
+1. **Literal characters.** Any character other than `%` is written directly with `ft_putchar`.
+2. **Conversions.** On `%`, the parser advances one character and passes it to `ft_conversion` together with the `va_list`.
+3. **Dispatch.** `ft_conversion` selects the helper matching the specifier. This is also where the type read by `va_arg` is chosen, which must match the type actually passed by the caller: `char` is promoted to `int`, so `%c` reads an `int`, and pointers are read as `void *`.
+4. **Error propagation.** Every helper returns the number of bytes written or `-1`. `ft_printf` checks this value after each step, and on `-1` it stops immediately, calls `va_end` and returns `-1`.
+
+### Design choices
+
+- **Dispatch by `if / else if` chain.** With nine specifiers, a chain is the simplest and most readable option and fits the 42 Norm. A lookup table of function pointers would add complexity without a real benefit at this size.
+- **Recursive number conversion.** Digits are produced most-significant first by recursing on `n / base` before printing `n % base`. This avoids a temporary buffer and any dynamic allocation, so there is nothing to free and no allocation failure path. Recursion depth is bounded by the number of digits (at most 20 for a 64-bit value).
+- **Shared hexadecimal helpers.** `%p` reuses `ft_puthex_lower` after printing the `0x` prefix, so pointer formatting is not duplicated.
+- **Unbuffered output.** Each character is written with its own `write` call. This keeps the code minimal and makes error handling exact (the count returned is always what was actually written), at the cost of speed compared to a buffered implementation.
+- **Unknown specifiers.** For an unsupported specifier, `%` followed by the character is printed as-is and counted. The behavior is undefined in the C standard, so this is a deliberate, documented choice.
 
 ## Resources
 
-### General resources
-- https://www.geeksforgeeks.org/c/variadic-functions-in-c/
-- https://42-cursus.gitbook.io/guide/1-rank-01/ft_printf
-- https://www.ibm.com/docs/en/i/7.4.0?topic=functions-printf-print-formatted-characters
-- https://mefmobile.org/what-is-va_list-in-c-how-it-powers-ft_printf/
+### References
 
-### AI Usage
-AI was used as an educational and debugging tool during this project. Specifically, it was used for the following tasks:
-*   **Theory & ABI Understanding:** Breaking down the handling of variadic arguments, including the register save area, `gp_offset`, `fp_offset`, and why default argument promotions dictate the types passed to `va_arg`, etc.
-*   **Code Review:** Reviewing the final implementation of the parsing loop to catch precedence bugs and ensuring the recursive functions correctly propagate `-1`.
-*   **Documentation:** Structuring and phrasing the technical justifications in this README.
+- `man 3 printf`, `man 3 stdarg`
+- [Variadic functions in C (GeeksforGeeks)](https://www.geeksforgeeks.org/c/variadic-functions-in-c/)
+- [ft_printf guide (42 Cursus gitbook)](https://42-cursus.gitbook.io/guide/1-rank-01/ft_printf)
+- [printf() reference (IBM Docs)](https://www.ibm.com/docs/en/i/7.4.0?topic=functions-printf-print-formatted-characters)
+- [What is `va_list` in C and how it powers ft_printf](https://mefmobile.org/what-is-va_list-in-c-how-it-powers-ft_printf/)
 
+### Use of AI
 
+AI was used as a learning and review tool, not to produce the implementation. Specifically:
+
+- **Theory:** understanding how variadic arguments are passed (register save area, `gp_offset`, `fp_offset`) and why default argument promotions determine the types given to `va_arg`.
+- **Code review:** checking the parsing loop for precedence bugs and verifying that the recursive helpers correctly propagate `-1`.
+- **Documentation:** structuring and phrasing this README.

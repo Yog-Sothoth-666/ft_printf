@@ -5,3 +5,4 @@ test.txt
 test.c
 *.o
 *.a
+.alt/

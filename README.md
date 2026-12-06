@@ -4,7 +4,7 @@
 
 ## Description
 
-`ft_printf` is a re-implementation of the C standard library function `printf(3)`, built as a static library (`libftprintf.a`). It parses a format string and writes the formatted output to the standard output using only the `write` system call. The project's goal is to learn how variadic functions work (`va_list`, `va_start`, `va_arg`, `va_end`) and how to structure a small, modular formatting engine.
+`ft_printf` is a re-implementation of the C standard library function `printf`, built as a static library (`libftprintf.a`). It parses a format string and writes the formatted output to the standard output using only the `write` system call. The project's goal is to learn how variadic functions work (`va_list`, `va_start`, `va_arg`, `va_end`) and how to structure a small, modular formatting engine.
 
 Prototype:
 
@@ -83,15 +83,14 @@ cc -Wall -Wextra -Werror main.c libftprintf.a -o program
 
 1. **Literal characters.** Any character other than `%` is written directly with `ft_putchar`.
 2. **Conversions.** On `%`, the parser advances one character and passes it to `ft_conversion` together with the `va_list`.
-3. **Dispatch.** `ft_conversion` selects the helper matching the specifier. This is also where the type read by `va_arg` is chosen, which must match the type actually passed by the caller: `char` is promoted to `int`, so `%c` reads an `int`, and pointers are read as `void *`.
+3. **Dispatch.** `ft_conversion` selects the helper matching the specifier. This is also where the type read by `va_arg` is chosen, which must match the type actually passed by the caller.
 4. **Error propagation.** Every helper returns the number of bytes written or `-1`. `ft_printf` checks this value after each step, and on `-1` it stops immediately, calls `va_end` and returns `-1`.
 
 ### Design choices
 
-- **Dispatch by `if / else if` chain.** With nine specifiers, a chain is the simplest and most readable option and fits the 42 Norm. A lookup table of function pointers would add complexity without a real benefit at this size.
+- **Dispatch by `if / else if` chain.** With nine specifiers, a chain is the simplest and most readable option.
 - **Recursive number conversion.** Digits are produced most-significant first by recursing on `n / base` before printing `n % base`. This avoids a temporary buffer and any dynamic allocation, so there is nothing to free and no allocation failure path. Recursion depth is bounded by the number of digits (at most 20 for a 64-bit value).
 - **Shared hexadecimal helpers.** `%p` reuses `ft_puthex_lower` after printing the `0x` prefix, so pointer formatting is not duplicated.
-- **Unbuffered output.** Each character is written with its own `write` call. This keeps the code minimal and makes error handling exact (the count returned is always what was actually written), at the cost of speed compared to a buffered implementation.
 - **Unknown specifiers.** For an unsupported specifier, `%` followed by the character is printed as-is and counted. The behavior is undefined in the C standard, so this is a deliberate, documented choice.
 
 ## Resources
